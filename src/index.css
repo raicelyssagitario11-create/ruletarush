@@ -1,0 +1,217 @@
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/inter';
+@import 'tailwindcss';
+
+/* ---------------------------------------------------------------------------
+ * Tokens de diseño. Tailwind v4 los convierte en utilidades:
+ * --color-fucsia  ->  bg-fucsia / text-fucsia / border-fucsia
+ * ------------------------------------------------------------------------- */
+@theme {
+  --color-noche: #0b0713;
+  --color-noche-2: #150c24;
+  --color-violeta: #7c3aed;
+  --color-violeta-claro: #a855f7;
+  --color-fucsia: #ec4899;
+  --color-fucsia-claro: #f472b6;
+  --color-ambar: #f59e0b;
+  --color-ambar-claro: #fbbf24;
+  --color-niebla: #ece5f8;
+  --color-niebla-tenue: #a396bd;
+
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk', ui-sans-serif,
+    system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --ease-suave: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Ángulo animable para los bordes de degradado giratorio. */
+@property --angulo {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@layer base {
+  html,
+  body {
+    min-height: 100%;
+  }
+
+  /* dvh: en el móvil la barra del navegador aparece y desaparece. */
+  #root {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* Sin retardo de 300 ms ni zoom por doble toque en los controles. */
+  button,
+  input,
+  a {
+    touch-action: manipulation;
+  }
+
+  body {
+    background-color: var(--color-noche);
+    color: var(--color-niebla);
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv02', 'cv03', 'cv04';
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Foco visible y coherente en toda la app. */
+  :focus-visible {
+    outline: 2px solid var(--color-fucsia-claro);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--color-fucsia);
+    color: #fff;
+  }
+}
+
+@layer components {
+  /* Panel translúcido: base de tarjetas, barra superior y ajustes. */
+  .vidrio {
+    background: linear-gradient(
+      160deg,
+      rgb(255 255 255 / 0.07),
+      rgb(255 255 255 / 0.02)
+    );
+    border: 1px solid rgb(255 255 255 / 0.12);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+  }
+
+  /* Borde de degradado que gira lentamente (foto del ganador). */
+  .borde-vivo {
+    background: conic-gradient(
+      from var(--angulo),
+      var(--color-violeta),
+      var(--color-fucsia),
+      var(--color-ambar),
+      var(--color-fucsia),
+      var(--color-violeta)
+    );
+    animation: girar-borde 6s linear infinite;
+  }
+
+  /* Texto de titulares: display, apretado, con brillo apenas perceptible. */
+  .titular {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 0.92;
+  }
+
+  /*
+   * Capa "cambiar foto" sobre el avatar del editor. En pantallas táctiles no
+   * hay hover, así que se queda visible: si no, en el móvil nada indica que
+   * la foto se puede tocar.
+   */
+  .capa-foto {
+    opacity: 1;
+    transition: opacity 200ms ease;
+  }
+
+  @media (hover: hover) {
+    .capa-foto {
+      opacity: 0;
+    }
+    .group:hover .capa-foto,
+    .capa-foto[data-cargando='true'] {
+      opacity: 1;
+    }
+  }
+
+  .etiqueta {
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-niebla-tenue);
+  }
+}
+
+@keyframes girar-borde {
+  to {
+    --angulo: 360deg;
+  }
+}
+
+@keyframes deriva-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6vw, -4vh, 0) scale(1.15);
+  }
+}
+
+@keyframes deriva-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.1);
+  }
+  50% {
+    transform: translate3d(-7vw, 5vh, 0) scale(0.95);
+  }
+}
+
+@keyframes pulso-boton {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 rgb(236 72 153 / 0.55),
+      0 10px 40px -10px rgb(124 58 237 / 0.9);
+  }
+  50% {
+    box-shadow:
+      0 0 0 22px rgb(236 72 153 / 0),
+      0 10px 40px -10px rgb(124 58 237 / 0.9);
+  }
+}
+
+.anima-deriva-a {
+  animation: deriva-a 26s ease-in-out infinite;
+}
+
+.anima-deriva-b {
+  animation: deriva-b 32s ease-in-out infinite;
+}
+
+.anima-pulso {
+  animation: pulso-boton 2.4s ease-in-out infinite;
+}
+
+/* Máscara del carrete del slot machine: se desvanece arriba y abajo. */
+.carrete-mascara {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 22%,
+    #000 78%,
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 22%,
+    #000 78%,
+    transparent
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anima-deriva-a,
+  .anima-deriva-b,
+  .anima-pulso,
+  .borde-vivo {
+    animation: none;
+  }
+}
